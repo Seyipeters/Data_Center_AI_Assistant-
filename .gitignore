@@ -1,0 +1,19 @@
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local backup files
+*.bak
+
+# Generated monitoring briefing
+data/briefing.json
+data/briefing.tmp
+
+# Local display test asset
+font5x8.bin
+
+# Local credentials
+.firebase/
+*firebase-adminsdk*.json
+service-account.json
