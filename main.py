@@ -8,9 +8,9 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / 'data'
 SERVERS = ('server_01', 'server_02', 'server_03')
-NORMAL_TEMP_MIN_C = 15.0
-NORMAL_TEMP_MAX_C = 20.0
-INITIAL_TEMP_C = 17.5
+NORMAL_TEMP_MIN_C = 18.0
+NORMAL_TEMP_MAX_C = 27.0
+INITIAL_TEMP_C = 22.5
 
 
 def clamp(value, low, high):
@@ -35,7 +35,76 @@ class Simulator:
             for i, name in enumerate(SERVERS)
         }
 
+
+    def demo_step(self):
+        self.tick += 1
+        r = self.rng
+
+        phase = ((self.tick - 1) // 48) % 3
+        cycle = (self.tick - 1) // 144
+
+        environment = {
+            'temperature_c': round(r.uniform(21, 25), 1),
+            'humidity_percent': round(r.uniform(40, 55), 1),
+            'smoke_detected': False,
+            'fire_detected': False,
+            'power_status': 'normal'
+        }
+
+        servers = {}
+
+        for name in SERVERS:
+            used = round(r.uniform(1000, 1400), 2)
+
+            servers[name] = {
+                'cpu_usage_percent': round(r.uniform(30, 70), 1),
+                'memory_usage_percent': round(r.uniform(40, 75), 1),
+                'cpu_temperature_c': round(r.uniform(45, 70), 1),
+                'storage': {
+                    'disk_total_gb': 2000,
+                    'disk_used_gb': used,
+                    'disk_free_gb': round(2000 - used, 2),
+                    'disk_usage_percent': round(used / 20, 2),
+                    'disk_temperature_c': round(r.uniform(30, 45), 1),
+                    'disk_health': 'healthy'
+                },
+                'network': {
+                    'latency_ms': round(r.uniform(5, 25), 1)
+                }
+            }
+
+        if phase == 2:
+            anomaly = cycle % 5
+
+            if anomaly == 0:
+                servers['server_01']['cpu_usage_percent'] = 95.0
+
+            elif anomaly == 1:
+                servers['server_02']['memory_usage_percent'] = 94.0
+
+            elif anomaly == 2:
+                servers['server_03']['cpu_temperature_c'] = 95.0
+
+            elif anomaly == 3:
+                environment['temperature_c'] = 34.0
+
+            elif anomaly == 4:
+                storage = servers['server_03']['storage']
+                storage['disk_used_gb'] = 2000.0
+                storage['disk_free_gb'] = 0.0
+                storage['disk_usage_percent'] = 100.0
+
+        return {
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'simulated': True,
+            'scenario': 'demo',
+            'environment': environment,
+            'servers': servers
+        }
+
     def step(self):
+        if self.scenario == 'demo':
+            return self.demo_step()
         self.tick += 1
         r = self.rng
         if self.scenario == 'overheating':
@@ -123,11 +192,11 @@ def main():
     parser.add_argument('--interval', type=float, default=60, help='Seconds between readings')
     parser.add_argument('--count', type=int, default=0, help='Number of readings; 0 runs continuously')
     parser.add_argument('--temp-min', type=float, default=NORMAL_TEMP_MIN_C,
-                        help='Normal room temperature minimum in Celsius (default: 15)')
+                        help='Normal room temperature minimum in Celsius (default: 18)')
     parser.add_argument('--temp-max', type=float, default=NORMAL_TEMP_MAX_C,
-                        help='Normal room temperature maximum in Celsius (default: 20)')
+                        help='Normal room temperature maximum in Celsius (default: 27)')
     parser.add_argument('--scenario', choices=[
-        'normal', 'overheating', 'high_server_temperature', 'high_humidity',
+        'demo', 'normal', 'overheating', 'high_server_temperature', 'high_humidity',
         'smoke', 'fire', 'power_failure', 'storage_full', 'disk_full', 'storage_failure'
     ], default='normal')
     parser.add_argument('--seed', type=int, default=None)
