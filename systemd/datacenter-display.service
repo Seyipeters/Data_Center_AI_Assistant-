@@ -1,0 +1,19 @@
+[Unit]
+Description=Data Center AI Assistant - display
+After=network-online.target
+Wants=network-online.target
+PartOf=datacenter-ai.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/Data_Center_AI_Assistant-
+EnvironmentFile=/etc/datacenter-ai/firebase.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/pi/Data_Center_AI_Assistant-/.venv/bin/python -u display.py
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=datacenter-ai.target

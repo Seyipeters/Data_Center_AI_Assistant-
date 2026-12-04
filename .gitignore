@@ -17,3 +17,31 @@ font5x8.bin
 .firebase/
 *firebase-adminsdk*.json
 service-account.json
+
+# Local voice recognition models
+models/
+
+# Dashboard runtime snapshots
+data/displayed_briefing.json
+data/displayed_briefing.tmp
+
+# Runtime-generated monitoring data
+data/current.json
+data/history.jsonl
+data/briefing.json
+data/briefing.tmp
+data/displayed_briefing.json
+data/displayed_briefing.tmp
+
+# Local environment and credentials
+.venv/
+.env
+.firebase/
+service-account.json
+*firebase-adminsdk*.json
+
+# Local AI models and backups
+models/
+piper-voices/
+*.onnx
+*.bak

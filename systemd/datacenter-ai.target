@@ -1,0 +1,10 @@
+[Unit]
+Description=Data Center AI Assistant
+Wants=datacenter-simulator.service
+Wants=datacenter-monitor.service
+Wants=datacenter-display.service
+Wants=datacenter-voice.service
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target

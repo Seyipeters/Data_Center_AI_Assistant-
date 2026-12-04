@@ -377,17 +377,36 @@ def render_dashboard(briefing):
 
 # Main dashboard program
 
-def main():
+def save_displayed_briefing(briefing):
+    snapshot = {
+        "displayed_at": datetime.now(timezone.utc).isoformat(),
+        "briefing": briefing
+    }
 
+    file_path = BRIEFING_PATH.parent / "displayed_briefing.json"
+    temp_path = file_path.with_suffix(".tmp")
+
+    with temp_path.open("w", encoding="utf-8") as file:
+        json.dump(snapshot, file, indent=4)
+
+    temp_path.replace(file_path)
+
+
+def main():
     print("Initialising E-Ink display...")
     display = initialise_display()
 
     try:
-        while True:
+        print("Waiting for fresh monitoring data...")
 
-            print("Reading system briefing...")
+        deadline = time.monotonic() + 30
+        briefing = read_briefing()
+
+        while briefing is None and time.monotonic() < deadline:
+            time.sleep(2)
             briefing = read_briefing()
 
+        while True:
             print("Rendering dashboard...")
             image = render_dashboard(briefing)
 
@@ -395,13 +414,22 @@ def main():
             display.image(image)
             display.display()
 
+            save_displayed_briefing(briefing)
             print("Dashboard update completed.")
 
-            print(
-                f"Next refresh in {REFRESH_INTERVAL} seconds."
-            )
+            if briefing is None:
+                print("UNKNOWN status. Checking for recovery every 5 seconds.")
 
-            time.sleep(REFRESH_INTERVAL)
+                while briefing is None:
+                    time.sleep(5)
+                    briefing = read_briefing()
+
+                print("Fresh monitoring data restored.")
+
+            else:
+                print(f"Next refresh in {REFRESH_INTERVAL} seconds.")
+                time.sleep(REFRESH_INTERVAL)
+                briefing = read_briefing()
 
     except KeyboardInterrupt:
         print("Dashboard monitoring stopped.")
