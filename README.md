@@ -2,7 +2,7 @@
 
 A proactive desk assistant that helps server operators
 monitor data center conditions without needing to perform
-routine manual checks in the server room.
+routine manual checks in the server room....
 
 The prototype combines simulated server data, cloud
 communication, automated anomaly detection, an E-Ink
