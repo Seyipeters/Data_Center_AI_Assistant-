@@ -576,4 +576,8 @@ Functional student engineering prototype.
 Designed to demonstrate proactive data center monitoring,
 cloud communication, embedded computing, visual information
 delivery and AI-assisted voice interaction.
+<img width="1600" height="900" alt="Final Prototype" src="https://github.com/user-attachments/assets/b7212923-bcb2-46c9-96a4-13c5c521373c" />
+<img width="1600" height="1200" alt="E-Ink Display" src="https://github.com/user-attachments/assets/1aa208e3-1c18-43d2-8233-b2728e0ae30a" />
+[AI Voice Assistant (With Voice Command).zip](https://github.com/user-attachments/files/35980258/AI.Voice.Assistant.With.Voice.Command.zip)
+
 
